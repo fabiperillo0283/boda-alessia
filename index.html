@@ -347,14 +347,12 @@ function render() {
   $("c-ct").textContent = entra.filter(i => contratos[i.id]).length;
   $("importar").hidden = !(me() === "Fabiana" && db && !ideas.some(i => i.imagen && i.sub));
   const enCal = view === "calendario" && folder === null;
-  $("form").hidden = enCal || view === "plan"; $("evform").hidden = !enCal;
+  // El formulario de agregar solo aparece en Pendientes.
+  $("form").hidden = view !== "pendientes" || folder !== null; $("evform").hidden = !enCal;
   document.querySelectorAll(".tab[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === view && folder === null));
 
-  const authors = [...new Set(ideas.map(i => i.autor))].sort();
-  $("folders").innerHTML = authors.map(a => {
-    const n = ideas.filter(i => i.autor === a).length;
-    return `<button class="tab ${folder === a ? "on" : ""}" data-folder="${esc(a)}">Aportaciones de ${esc(a)} <b>${n}</b></button>`;
-  }).join("") || '<p class="status">Aún no hay carpetas.</p>';
+  // Sin carpetas por persona: cada tarjeta ya indica quién la subió.
+  $("folders").innerHTML = "";
 
   if (view === "resumen" && folder === null) return renderResumen(entra, no, pend);
   if (enCal) return renderCalendario();
