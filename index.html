@@ -207,7 +207,7 @@ function estadoDe(id) { return decisiones[id]?.estado; }
 const esInsp = (i) => i.categoria === "Foto de inspiración";
 // Pendientes de la boda y del civil: cualquiera puede agregar o marcar como hechos.
 const esPlan = (i) => i.categoria === "Por planear";
-const GRUPOS = ["Vestido y novia", "Damas", "Lugar y ceremonia", "Fiesta y proveedores", "Planeación", "Eventos previos", "Civil"];
+const GRUPOS = ["Vestido y novia", "Damas", "Confección", "Lugar y ceremonia", "Fiesta y proveedores", "Planeación", "Eventos previos", "Civil"];
 const SEMILLA = [
   ["Vestido y novia", "Vestido de novia"],
   ["Vestido y novia", "Velo y accesorios"],
@@ -233,7 +233,16 @@ const SEMILLA = [
   ["Civil", "Documentos de los novios al día", "Confirmar con el registro civil cuáles piden y su vigencia"],
   ["Civil", "Apostilla o traducción, si algún documento es del extranjero", "Confirmar si aplica"],
   ["Civil", "Testigos", "Confirmar cuántos y quiénes"],
-  ["Civil", "Citas y trámites en el registro civil", "Fecha límite para entregar documentos"]
+  ["Civil", "Citas y trámites en el registro civil", "Fecha límite para entregar documentos"],
+  ["Planeación", "Elegir la paleta de colores de la boda", "Va antes de buscar telas"],
+  ["Vestido y novia", "Elegir zapatos de la novia"],
+  ["Damas", "Elegir a las damas de honor", "Maid of honor"],
+  ["Confección", "Buscar tela para los vestidos de las bridesmaids", "Después de elegir la paleta"],
+  ["Confección", "Buscar tela para los vestidos de las maid of honor", "Después de elegir la paleta"],
+  ["Confección", "Buscar costurera o diseñadora para los vestidos de las bridesmaids"],
+  ["Confección", "Buscar costurera o diseñadora para los vestidos de las maid of honor"],
+  ["Confección", "Buscar costurera o diseñadora para el vestido de la mamá de la novia"],
+  ["Damas", "Buscar maquilladoras para las bridesmaids"]
 ];
 function comentariosDe(id) { return comentarios.filter(c => c.ideaId === id).sort((a, b) => (a.creado || 0) - (b.creado || 0)); }
 
@@ -327,6 +336,7 @@ function render() {
     (sorted.length ? `<div class="cards">${sorted.map(card).join("")}</div>` : `<p class="empty">Nada por aquí todavía.</p>`);
 }
 
+const seedId = (n) => "plan-" + String(n + 1).padStart(2, "0");
 function planItem(i) {
   return `<div class="plan-item ${i.hecha ? "hecha" : ""}">
     <button data-act="${i.hecha ? "deshacer" : "hecha"}" data-id="${esc(i.id)}">${i.hecha ? "✓ Hecha" : "Marcar hecha"}</button>
@@ -345,7 +355,8 @@ function renderPlan() {
     const pendientes = items.filter(i => !i.hecha).length;
     return `<h3>${esc(g)} (${pendientes} pendientes)</h3>${items.map(planItem).join("")}`;
   }).join("");
-  const cargar = !plan.length && me() === "Fabiana" ? `<p><button data-act="seed-plan">Cargar la lista inicial</button></p>` : "";
+  const faltan = SEMILLA.some((_, n) => !ideas.some(i => i.id === seedId(n)));
+  const cargar = faltan && me() === "Fabiana" ? `<p><button data-act="seed-plan">Cargar pendientes que faltan</button></p>` : "";
   $("view").innerHTML = `<h2 class="folder-title">Por planear</h2>
     <p class="folder-sub">Pendientes de la boda y del civil. Cualquiera puede agregar algo o marcarlo como hecho.</p>
     ${cargar}${bloques}
@@ -409,8 +420,9 @@ document.addEventListener("click", async (e) => {
     else if (act === "deshacer") await db.doc("ideas/" + id).set({ hecha: false, hechaPor: "" }, true);
     else if (act === "seed-plan") {
       for (let n = 0; n < SEMILLA.length; n++) {
+        if (ideas.some(i => i.id === seedId(n))) continue; // no toca lo que ya existe ni sus marcas de hecho
         const [sub, titulo, detalle] = SEMILLA[n];
-        await db.doc("ideas/plan-" + String(n + 1).padStart(2, "0")).set({ autor: "Fabiana", categoria: "Por planear", sub, titulo, detalle: detalle || "", hecha: false, hechaPor: "", creado: Date.now() + n });
+        await db.doc("ideas/" + seedId(n)).set({ autor: "Fabiana", categoria: "Por planear", sub, titulo, detalle: detalle || "", hecha: false, hechaPor: "", creado: Date.now() + n });
       }
     }
     else if (act === "comentar") {
