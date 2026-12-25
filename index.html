@@ -240,14 +240,16 @@ const SEMILLA = [
   ["Civil", "Citas y trámites en el registro civil", "Fecha límite para entregar documentos"],
   ["Planeación", "Elegir la paleta de colores de la boda", "Va antes de buscar telas"],
   ["Vestido y novia", "Elegir zapatos de la novia"],
-  ["Damas", "Elegir a las damas de honor", "Maid of honor"],
-  ["Confección", "Buscar tela para los vestidos de las bridesmaids", "Después de elegir la paleta"],
-  ["Confección", "Buscar tela para los vestidos de las maid of honor", "Después de elegir la paleta"],
-  ["Confección", "Buscar costurera o diseñadora para los vestidos de las bridesmaids"],
-  ["Confección", "Buscar costurera o diseñadora para los vestidos de las maid of honor"],
-  ["Confección", "Buscar costurera o diseñadora para el vestido de la mamá de la novia"],
-  ["Damas", "Buscar maquilladoras para las bridesmaids"]
+  ["Damas", "Elegir a las damas de honor", "Maid of honor"]
 ];
+// Tareas unificadas: una sola tela y una sola costurera para todas las damas.
+const MERGE = [
+  { id: "plan-m1", sub: "Confección", titulo: "Buscar tela para los vestidos de las damas", detalle: "Bridesmaids, maid of honor y mamá de la novia. Después de elegir la paleta de colores" },
+  { id: "plan-m2", sub: "Confección", titulo: "Buscar costurera para los vestidos de las damas", detalle: "Bridesmaids, maid of honor y mamá de la novia" },
+  { id: "plan-m3", sub: "Damas", titulo: "Buscar maquilladoras para las damas", detalle: "Bridesmaids y maid of honor" }
+];
+// Pendientes separados que ya se cargaron y se reemplazan por los unificados.
+const OBSOLETOS = ["plan-30", "plan-31", "plan-32", "plan-33", "plan-34", "plan-35"];
 function comentariosDe(id) { return comentarios.filter(c => c.ideaId === id).sort((a, b) => (a.creado || 0) - (b.creado || 0)); }
 
 function card(i) {
@@ -400,8 +402,10 @@ function renderPlan() {
     const pendientes = items.filter(i => !i.hecha).length;
     return `<h3>${esc(g)} (${pendientes} pendientes)</h3>${items.map(planItem).join("")}`;
   }).join("");
-  const faltan = SEMILLA.some((_, n) => !ideas.some(i => i.id === seedId(n)));
-  const cargar = faltan && me() === "Fabiana" ? `<p><button data-act="seed-plan">Cargar pendientes que faltan</button></p>` : "";
+  const faltan = SEMILLA.some((_, n) => !ideas.some(i => i.id === seedId(n)))
+    || MERGE.some(m => !ideas.some(i => i.id === m.id))
+    || OBSOLETOS.some(id => ideas.some(i => i.id === id));
+  const cargar = faltan && me() === "Fabiana" ? `<p><button data-act="seed-plan">Actualizar pendientes</button></p>` : "";
   $("view").innerHTML = `<h2 class="folder-title">Por planear</h2>
     <p class="folder-sub">Pendientes de la boda y del civil. Cualquiera puede agregar algo o marcarlo como hecho.</p>
     ${cargar}${bloques}
@@ -464,6 +468,8 @@ document.addEventListener("click", async (e) => {
     else if (act === "hecha") await db.doc("ideas/" + id).set({ hecha: true, hechaPor: me() || "anónimo" }, true);
     else if (act === "deshacer") await db.doc("ideas/" + id).set({ hecha: false, hechaPor: "" }, true);
     else if (act === "seed-plan") {
+      for (const id of OBSOLETOS) if (ideas.some(i => i.id === id)) await db.doc("ideas/" + id).delete();
+      for (const m of MERGE) if (!ideas.some(i => i.id === m.id)) await db.doc("ideas/" + m.id).set({ autor: "Fabiana", categoria: "Por planear", sub: m.sub, titulo: m.titulo, detalle: m.detalle, hecha: false, hechaPor: "", creado: Date.now() });
       for (let n = 0; n < SEMILLA.length; n++) {
         if (ideas.some(i => i.id === seedId(n))) continue; // no toca lo que ya existe ni sus marcas de hecho
         const [sub, titulo, detalle] = SEMILLA[n];
