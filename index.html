@@ -61,6 +61,10 @@ button.p:hover { background: var(--plum); }
 .plan-item button { white-space: nowrap; }
 .plan-form { display: grid; gap: 8px; margin-top: 24px; max-width: 520px; }
 .plan-form input, .plan-form select { padding: 8px; font: inherit; }
+.opciones { margin: 0 0 16px 44px; }
+.opcion { padding: 6px 0; font-size: 14px; }
+.opc-form { display: grid; gap: 6px; margin-top: 8px; }
+.opc-form input { padding: 6px; font: inherit; font-size: 14px; }
 .motivo { font-style: italic; color: #4a3d38; font-size: 14px; }
 .empty { color: var(--muted); font-style: italic; padding: 30px 0; }
 .status { font-family: Arial, sans-serif; font-size: 13px; color: var(--muted); margin-top: 12px; }
@@ -192,7 +196,7 @@ button.p:hover { background: var(--plum); }
 const SUB = { Vestido: [8, 9, 11, 29, 35, 36], Velo: [7, 10, 28, 33], Bridesmaids: [1, 5, 13, 14, 16, 20, 22, 34], Flores: [6, 15, 17, 21], Wedding: [3, 18, 19, 24, 25, 30, 31], Fiesta: [23, 26, 27, 32], Novios: [4, 12], Otros: [2] };
 const subDe = (n) => Object.keys(SUB).find(k => SUB[k].includes(n)) || "Otros";
 const ESTADOS = { entra: "Entra en la boda", no: "No entra en la boda" };
-let ideas = [], decisiones = {}, comentarios = [], eventos = [], view = "pendientes", folder = null, db = null;
+let ideas = [], opciones = [], decisiones = {}, comentarios = [], eventos = [], view = "pendientes", folder = null, db = null;
 let calMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let subFiltro = "", orden = "recientes", contratos = {};
 const $ = (id) => document.getElementById(id);
@@ -339,7 +343,46 @@ function render() {
 }
 
 const seedId = (n) => "plan-" + String(n + 1).padStart(2, "0");
+function opcionItem(o) {
+  const d = decisiones[o.id] || {};
+  return `<div class="opcion"><b>${esc(o.titulo)}</b>${o.precio != null ? ` · Precio: ${esc(o.precio)}` : ""}${o.disp ? ` · Disponible: ${esc(o.disp)}` : ""}${o.tel ? ` · ${esc(o.tel)}` : ""}
+    ${o.detalle ? `<div class="meta">${esc(o.detalle)}</div>` : ""}
+    <div class="meta">Agregada por ${esc(o.autor)}</div>
+    ${d.estado ? `<div class="estado ${d.estado}">${ESTADOS[d.estado]}</div>` : ""}
+    ${d.motivo ? `<div class="motivo">"${esc(d.motivo)}"</div>` : ""}
+    <div class="decide">
+      <button class="ok" data-act="entra" data-id="${esc(o.id)}">Aprobar opción</button>
+      <button class="no" data-act="no" data-id="${esc(o.id)}">No por ahora</button>
+      ${d.estado ? `<button data-act="reset" data-id="${esc(o.id)}">Volver a pendiente</button>` : ""}
+      ${o.autor === me() ? `<button data-act="borrar" data-id="${esc(o.id)}">Quitar mi opción</button>` : ""}
+    </div></div>`;
+}
 function planItem(i) {
+  const ops = opciones.filter(o => o.padre === i.id);
+  return planItemBase(i) + (i.categoria === "Por planear" ? `<div class="opciones">${ops.map(opcionItem).join("")}
+    <form class="opc-form" data-padre="${esc(i.id)}">
+      <input class="op-titulo" maxlength="120" placeholder="Agregar opción (ej. nombre del venue)" required>
+      <input class="op-precio" type="number" min="0" placeholder="Precio">
+      <input class="op-disp" type="date" title="Disponibilidad">
+      <input class="op-tel" maxlength="40" placeholder="Teléfono o contacto">
+      <input class="op-nota" maxlength="200" placeholder="Nota: pros, contras, lo que sepas">
+      <button type="submit">Agregar opción</button>
+    </form></div>` : "");
+}
+async function guardarOpcion(e) {
+  e.preventDefault();
+  if (!db) { $("status").textContent = "No hay conexión a la base de datos."; return; }
+  const f = e.target;
+  const titulo = f.querySelector(".op-titulo").value.trim();
+  if (!titulo) return;
+  const precio = f.querySelector(".op-precio").value;
+  const id = "o-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  try {
+    await db.doc("ideas/" + id).set({ autor: me() || "anónimo", categoria: "Opción", padre: f.dataset.padre, titulo, precio: precio ? Number(precio) : null, disp: f.querySelector(".op-disp").value, tel: f.querySelector(".op-tel").value.trim(), detalle: f.querySelector(".op-nota").value.trim(), creado: Date.now() });
+    $("status").textContent = "Opción agregada.";
+  } catch (err) { $("status").textContent = "No se pudo guardar. Revisa tu conexión."; }
+}
+function planItemBase(i) {
   return `<div class="plan-item ${i.hecha ? "hecha" : ""}">
     <button data-act="${i.hecha ? "deshacer" : "hecha"}" data-id="${esc(i.id)}">${i.hecha ? "✓ Hecha" : "Marcar hecha"}</button>
     <div><b>${esc(i.titulo)}</b>
@@ -445,6 +488,7 @@ document.addEventListener("click", async (e) => {
 });
 
 document.addEventListener("submit", async (e) => {
+  if (e.target.classList.contains("opc-form")) return guardarOpcion(e);
   if (e.target.id !== "planform") return;
   e.preventDefault();
   if (!db) { $("status").textContent = "No hay conexión a la base de datos."; return; }
@@ -557,7 +601,7 @@ async function start() {
     $("status").textContent = "No se pudo conectar. Revisa tu conexión a internet y recarga la página.";
     return;
   }
-  db.collection("ideas").onSnapshot((snap) => { ideas = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
+  db.collection("ideas").onSnapshot((snap) => { const todas = snap.docs.map(d => ({ id: d.id, ...d.data() })); ideas = todas.filter(i => !i.padre); opciones = todas.filter(i => i.padre); render(); });
   db.collection("decisiones").onSnapshot((snap) => { decisiones = {}; snap.docs.forEach(d => { decisiones[d.id] = d.data(); }); render(); });
   db.collection("comentarios").onSnapshot((snap) => { comentarios = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
   db.collection("eventos").onSnapshot((snap) => { eventos = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
