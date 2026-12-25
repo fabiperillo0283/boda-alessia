@@ -65,6 +65,15 @@ button.p:hover { background: var(--plum); }
 .opcion { padding: 6px 0; font-size: 14px; }
 .opc-form { display: grid; gap: 6px; margin-top: 8px; }
 .opc-form input { padding: 6px; font: inherit; font-size: 14px; }
+/* Colores de la marca en todos los botones y campos de la página */
+main button { color: var(--ink); font-family: inherit; }
+.grupo-card { color: var(--ink); }
+.grupo-card b { color: var(--wine); }
+.volver { background: none; border: 0; color: var(--wine); font: inherit; font-size: 16px; padding: 8px 0; cursor: pointer; }
+.plan-item button, .opciones button, .plan-view-btn { background: #fdfbf8; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.plan-form button, .opc-form button { background: var(--wine); color: #f7f3ee; border: 0; padding: 12px 22px; border-radius: 999px; font: inherit; font-size: 16px; cursor: pointer; justify-self: start; }
+.plan-form input, .plan-form select, .opc-form input { border: 1px solid var(--line); border-radius: 10px; background: #fdfbf8; color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .plan-form button:hover, .opc-form button:hover { background: var(--plum); } }
 .grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin: 16px 0 24px; }
 .grupo-card { text-align: left; background: #fff; border: 1px solid #e6dcd6; border-radius: 12px; padding: 16px; font: inherit; cursor: pointer; }
 .grupo-card b { display: block; font-size: 17px; margin-bottom: 6px; }
@@ -435,10 +444,10 @@ function vistaGrupos(plan) {
 }
 function vistaGrupo(plan, g) {
   if (SECRETOS.includes(g) && ocultaA()) {
-    return `<button class="p2" data-pgrupo="">← Todas las carpetas</button><h3>${esc(g)}</h3><p class="empty">Esto es una sorpresa para ti, ${esc(me())}.</p>`;
+    return `<button class="volver" data-pgrupo="">← Todas las carpetas</button><h3>${esc(g)}</h3><p class="empty">Esto es una sorpresa para ti, ${esc(me())}.</p>`;
   }
   const items = plan.filter(i => i.sub === g).sort((a, b) => (a.hecha ? 1 : 0) - (b.hecha ? 1 : 0) || (a.creado || 0) - (b.creado || 0));
-  return `<button class="p2" data-pgrupo="">← Todas las carpetas</button><h3>${esc(g)}</h3>` +
+  return `<button class="volver" data-pgrupo="">← Todas las carpetas</button><h3>${esc(g)}</h3>` +
     (items.length ? items.map(planItem).join("") : `<p class="empty">Nada en esta carpeta todavía.</p>`);
 }
 function renderPlan() {
@@ -448,7 +457,7 @@ function renderPlan() {
     || SEMILLA.some((_, n) => !ideas.some(i => i.id === seedId(n)))
     || MERGE.some(m => !ideas.some(i => i.id === m.id))
     || OBSOLETOS.some(id => ideas.some(i => i.id === id));
-  const cargar = faltan && me() === "Fabiana" ? `<p><button data-act="seed-plan">Actualizar pendientes</button></p>` : "";
+  const cargar = faltan && me() === "Fabiana" ? `<p><button class="plan-view-btn" data-act="seed-plan">Actualizar pendientes</button></p>` : "";
   $("view").innerHTML = `<h2 class="folder-title">Por planear</h2>
     <p class="folder-sub">Pendientes de la boda y del civil. Cualquiera puede agregar algo o marcarlo como hecho.</p>
     ${cargar}${bloques}
