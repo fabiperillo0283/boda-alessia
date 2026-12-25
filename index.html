@@ -121,6 +121,7 @@ button.p:hover { background: var(--plum); }
     <button class="tab" data-view="no">No entra en la boda <b id="c-no">0</b></button>
     <button class="tab" data-view="contratar">Por contratar <b id="c-pc">0</b></button>
     <button class="tab" data-view="contratadas">Contratadas <b id="c-ct">0</b></button>
+    <button class="tab" data-view="inspiracion">Inspiración <b id="c-insp">0</b></button>
     <button class="tab" data-view="todas">Todas <b id="c-todas">0</b></button>
     <button class="tab" id="importar" hidden>Subir mis 36 fotos a mi carpeta</button>
     <button class="tab" data-view="calendario">Calendario <b id="c-ev">0</b></button>
@@ -195,6 +196,8 @@ $("who").value = me();
 $("evwho").value = me();
 
 function estadoDe(id) { return decisiones[id]?.estado; }
+// Las fotos de inspiración no se aprueban ni se descartan: son el tablero de ideas visuales.
+const esInsp = (i) => i.categoria === "Foto de inspiración";
 function comentariosDe(id) { return comentarios.filter(c => c.ideaId === id).sort((a, b) => (a.creado || 0) - (b.creado || 0)); }
 
 function card(i) {
@@ -228,18 +231,20 @@ function card(i) {
     <div class="cm"><input data-mot="${esc(i.id)}" maxlength="200" placeholder="Nota para la planner (opcional)"></div>
     <div class="decide">
       ${est === "entra" ? `<button data-act="${contratos[i.id] ? "desmarcar" : "contratar"}" data-id="${esc(i.id)}">${contratos[i.id] ? "Desmarcar contratada" : "Marcar como contratada"}</button>` : ""}
-      <button class="ok" data-act="entra" data-id="${esc(i.id)}">Aprobar</button>
+      ${esInsp(i) ? "" : `<button class="ok" data-act="entra" data-id="${esc(i.id)}">Aprobar</button>
       <button class="no" data-act="no" data-id="${esc(i.id)}">No por ahora</button>
-      ${est ? `<button data-act="reset" data-id="${esc(i.id)}">Volver a pendiente</button>` : ""}
+      ${est ? `<button data-act="reset" data-id="${esc(i.id)}">Volver a pendiente</button>` : ""}`}
       ${mine ? `<button data-act="borrar" data-id="${esc(i.id)}">Quitar mi aportación</button>` : ""}
     </div>
   </article>`;
 }
 
 function render() {
-  const pend = ideas.filter(i => !estadoDe(i.id));
-  const entra = ideas.filter(i => estadoDe(i.id) === "entra");
-  const no = ideas.filter(i => estadoDe(i.id) === "no");
+  const pend = ideas.filter(i => !esInsp(i) && !estadoDe(i.id));
+  const entra = ideas.filter(i => !esInsp(i) && estadoDe(i.id) === "entra");
+  const no = ideas.filter(i => !esInsp(i) && estadoDe(i.id) === "no");
+  const insp = ideas.filter(esInsp);
+  $("c-insp").textContent = insp.length;
   $("c-pend").textContent = pend.length; $("c-entra").textContent = entra.length;
   $("c-no").textContent = no.length; $("c-todas").textContent = ideas.length;
   $("c-ev").textContent = eventos.length;
@@ -265,6 +270,7 @@ function render() {
   else if (view === "no") { list = no; title = "No entra en la boda"; sub = "Lo que Alessia decidió dejar fuera."; }
   else if (view === "contratar") { list = entra.filter(i => !contratos[i.id]); title = "Por contratar"; sub = "Lo aprobado que todavía falta contratar."; }
   else if (view === "contratadas") { list = entra.filter(i => contratos[i.id]); title = "Contratadas"; sub = "Lo aprobado que ya quedó contratado."; }
+  else if (view === "inspiracion") { list = insp; title = "Inspiración"; sub = "Fotos del tablero de ideas visuales. No se aprueban: son referencia para la boda."; }
   else if (view === "todas") { list = ideas; title = "Todas las aportaciones"; sub = "Todo lo que han subido las amigas."; }
   else { list = pend; title = "Pendientes de decisión"; sub = "Esperando que Alessia decida."; }
   const cmp = orden === "precio" ? (a, b) => (a.precio ?? 1e12) - (b.precio ?? 1e12)
