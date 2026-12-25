@@ -120,10 +120,12 @@ button:active { transform: scale(.97); }
 }
 /* Celular: pestañas en franja horizontal y objetivos táctiles de al menos 44 px */
 @media (max-width: 860px) {
-  aside { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  aside { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   aside h3 { display: none; }
-  #folders { display: flex; gap: 6px; }
-  aside .tab { width: auto; flex: 0 0 auto; white-space: nowrap; min-height: 44px; gap: 8px; }
+  #folders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; grid-column: 1 / -1; }
+  aside .tab { width: 100%; white-space: normal; min-height: 44px; font-size: 15px; padding: 8px 12px; }
+  aside .tab b { font-size: 15px; margin-left: 8px; }
+  aside #importar { grid-column: 1 / -1; }
   .cm button, .decide button, .plan-item button, .opts button, .p2 { min-height: 44px; }
   .cm input, .plan-form input, .plan-form select, .opc-form input { min-height: 44px; }
 }
