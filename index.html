@@ -17,9 +17,9 @@ main { display: grid; grid-template-columns: 260px 1fr; gap: 32px; padding: 32px
 aside h3 { font-family: Arial, sans-serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin: 24px 0 10px; }
 aside h3:first-child { margin-top: 0; }
 .tab { display: flex; justify-content: space-between; width: 100%; background: none; border: 0; padding: 10px 12px; font: inherit; font-size: 17px; color: var(--ink); cursor: pointer; border-radius: 10px; text-align: left; }
-.tab:hover { background: #efe7df; }
 .tab.on { background: var(--wine); color: #f7f3ee; }
-.tab b { font-family: Arial, sans-serif; font-weight: 400; font-size: 13px; opacity: .7; align-self: center; }
+.tab b { font-family: Arial, sans-serif; font-weight: 400; font-size: 13px; color: var(--muted); align-self: center; }
+.tab.on b { color: #f7f3ee; }
 .add { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .add h2 { grid-column: 1 / -1; font-family: Georgia, serif; font-style: italic; font-weight: 400; font-size: 40px; margin: 0; color: var(--wine); }
 .add label { font-family: Arial, sans-serif; font-size: 12px; letter-spacing: 1px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
@@ -53,7 +53,7 @@ button.p:hover { background: var(--plum); }
 .decide .ok { background: var(--sage); color: #fff; border-color: var(--sage); }
 .decide .no { background: #f3e2e6; color: var(--plum); border-color: #e7c7d0; }
 .estado { font-family: Arial, sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
-.estado.entra { color: var(--sage); }
+.estado.entra { color: #58661a; }
 .estado.no { color: var(--plum); }
 .plan-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #e6dcd6; }
 .plan-item > div { flex: 1; }
@@ -78,7 +78,7 @@ button.p:hover { background: var(--plum); }
 .quien-box p { color: var(--muted); font-size: 16px; margin: 8px 0 0; }
 .opts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .opts button { font: inherit; font-size: 16px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
-.opts button:hover, .opts button.on { background: var(--wine); color: #f7f3ee; }
+.opts button.on { background: var(--wine); color: #f7f3ee; }
 .foto { width: 100%; border-radius: 10px; display: block; }
 #importar { margin-top: 10px; background: var(--wine); color: #f7f3ee; }
 .cambiar { margin-top: 14px; background: none; border: 1px solid rgba(247,243,238,.4); color: #f7f3ee; font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
@@ -96,6 +96,29 @@ button.p:hover { background: var(--plum); }
 .prox { font-family: Georgia, serif; font-style: italic; font-weight: 400; font-size: 44px; color: var(--wine); margin: 28px 0 12px; }
 @media (max-width: 860px) { .dia { min-height: 64px; } .ev { font-size: 10px; } }
 @media (max-width: 860px) { main { grid-template-columns: 1fr; padding: 20px; } header { padding: 28px 20px; } header h1 { font-size: 60px; } .add { grid-template-columns: 1fr; } }
+/* Interacción: foco visible, respuesta al tocar y transiciones cortas */
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+button { transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .12s ease; }
+button:active { transform: scale(.97); }
+.grupo-card { transition: box-shadow .15s ease, border-color .15s ease, transform .12s ease; }
+.quien-box { animation: sube .2s ease-out; }
+@keyframes sube { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover { background: #efe7df; }
+  .tab.on:hover { background: var(--wine); }
+  .opts button:hover { background: var(--wine); color: #f7f3ee; }
+  .grupo-card:hover { box-shadow: 0 4px 14px rgba(65,8,20,.10); border-color: #c9b8ad; }
+}
+/* Celular: pestañas en franja horizontal y objetivos táctiles de al menos 44 px */
+@media (max-width: 860px) {
+  aside { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  aside h3 { display: none; }
+  #folders { display: flex; gap: 6px; }
+  aside .tab { width: auto; flex: 0 0 auto; white-space: nowrap; min-height: 44px; }
+  .cm button, .decide button, .plan-item button, .opts button, .p2 { min-height: 44px; }
+  .cm input, .plan-form input, .plan-form select, .opc-form input { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print { aside, .add, .cm, .decide, #status, .tab, .note { display: none !important; } main { display: block; } header { background: none; color: var(--ink); } }
 </style>
 </head>
@@ -371,11 +394,11 @@ function planItem(i) {
   const ops = opciones.filter(o => o.padre === i.id);
   return planItemBase(i) + (i.categoria === "Por planear" ? `<div class="opciones">${ops.map(opcionItem).join("")}
     <form class="opc-form" data-padre="${esc(i.id)}">
-      <input class="op-titulo" maxlength="120" placeholder="Agregar opción (ej. nombre del venue)" required>
-      <input class="op-precio" type="number" min="0" placeholder="Precio">
-      <input class="op-disp" type="date" title="Disponibilidad">
-      <input class="op-tel" maxlength="40" placeholder="Teléfono o contacto">
-      <input class="op-nota" maxlength="200" placeholder="Nota: pros, contras, lo que sepas">
+      <input class="op-titulo" maxlength="120" placeholder="Agregar opción (ej. nombre del venue)" aria-label="Nombre de la opción" required>
+      <input class="op-precio" type="number" min="0" placeholder="Precio" aria-label="Precio">
+      <input class="op-disp" type="date" aria-label="Disponibilidad">
+      <input class="op-tel" maxlength="40" placeholder="Teléfono o contacto" aria-label="Teléfono o contacto">
+      <input class="op-nota" maxlength="200" placeholder="Nota: pros, contras, lo que sepas" aria-label="Nota: pros, contras, lo que sepas">
       <button type="submit">Agregar opción</button>
     </form></div>` : "");
 }
@@ -431,9 +454,9 @@ function renderPlan() {
     ${cargar}${bloques}
     <form id="planform" class="plan-form">
       <h3>Agregar pendiente</h3>
-      <input id="pl-titulo" maxlength="120" placeholder="Qué falta por hacer" required>
-      <select id="pl-grupo">${GRUPOS.filter(g => !(SECRETOS.includes(g) && ocultaA())).map(g => `<option>${esc(g)}</option>`).join("")}</select>
-      <input id="pl-nota" maxlength="200" placeholder="Nota (opcional)">
+      <input id="pl-titulo" maxlength="120" placeholder="Qué falta por hacer" aria-label="Qué falta por hacer" required>
+      <select id="pl-grupo" aria-label="Carpeta">${GRUPOS.filter(g => !(SECRETOS.includes(g) && ocultaA())).map(g => `<option>${esc(g)}</option>`).join("")}</select>
+      <input id="pl-nota" maxlength="200" placeholder="Nota (opcional)" aria-label="Nota opcional">
       <button type="submit">Agregar</button>
     </form>`;
 }
@@ -580,7 +603,7 @@ function renderCalendario() {
   const nombreMes = calMes.toLocaleDateString("es", { month: "long", year: "numeric" });
   $("view").innerHTML = `<h2 class="folder-title">Calendario de la boda</h2>
     <p class="folder-sub">Pruebas de vestido, visitas a venues y reuniones. Toca un día para agendar ahí.</p>
-    <div class="cal-nav"><button class="p2" data-mes="-1">‹</button><strong>${esc(nombreMes)}</strong><button class="p2" data-mes="1">›</button></div>
+    <div class="cal-nav"><button class="p2" data-mes="-1" aria-label="Mes anterior">‹</button><strong>${esc(nombreMes)}</strong><button class="p2" data-mes="1" aria-label="Mes siguiente">›</button></div>
     <div class="cal-head">${["L", "M", "X", "J", "V", "S", "D"].map(x => `<div>${x}</div>`).join("")}</div>
     <div class="cal">${celdas}</div>
     <h3 class="prox">Próximos</h3>
