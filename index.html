@@ -55,6 +55,12 @@ button.p:hover { background: var(--plum); }
 .estado { font-family: Arial, sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
 .estado.entra { color: var(--sage); }
 .estado.no { color: var(--plum); }
+.plan-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #e6dcd6; }
+.plan-item > div { flex: 1; }
+.plan-item.hecha b { text-decoration: line-through; opacity: .6; }
+.plan-item button { white-space: nowrap; }
+.plan-form { display: grid; gap: 8px; margin-top: 24px; max-width: 520px; }
+.plan-form input, .plan-form select { padding: 8px; font: inherit; }
 .motivo { font-style: italic; color: #4a3d38; font-size: 14px; }
 .empty { color: var(--muted); font-style: italic; padding: 30px 0; }
 .status { font-family: Arial, sans-serif; font-size: 13px; color: var(--muted); margin-top: 12px; }
@@ -122,6 +128,7 @@ button.p:hover { background: var(--plum); }
     <button class="tab" data-view="contratar">Por contratar <b id="c-pc">0</b></button>
     <button class="tab" data-view="contratadas">Contratadas <b id="c-ct">0</b></button>
     <button class="tab" data-view="inspiracion">Inspiración <b id="c-insp">0</b></button>
+    <button class="tab" data-view="plan">Por planear <b id="c-plan">0</b></button>
     <button class="tab" data-view="todas">Todas <b id="c-todas">0</b></button>
     <button class="tab" id="importar" hidden>Subir mis 36 fotos a mi carpeta</button>
     <button class="tab" data-view="calendario">Calendario <b id="c-ev">0</b></button>
@@ -198,6 +205,36 @@ $("evwho").value = me();
 function estadoDe(id) { return decisiones[id]?.estado; }
 // Las fotos de inspiración no se aprueban ni se descartan: son el tablero de ideas visuales.
 const esInsp = (i) => i.categoria === "Foto de inspiración";
+// Pendientes de la boda y del civil: cualquiera puede agregar o marcar como hechos.
+const esPlan = (i) => i.categoria === "Por planear";
+const GRUPOS = ["Vestido y novia", "Damas", "Lugar y ceremonia", "Fiesta y proveedores", "Planeación", "Eventos previos", "Civil"];
+const SEMILLA = [
+  ["Vestido y novia", "Vestido de novia"],
+  ["Vestido y novia", "Velo y accesorios"],
+  ["Vestido y novia", "Peinado y maquillaje de la novia"],
+  ["Vestido y novia", "Zapatos y joyería"],
+  ["Damas", "Vestidos de damas", "Confirmar si son iguales o diferentes"],
+  ["Damas", "Medidas y pruebas de las damas"],
+  ["Lugar y ceremonia", "Elegir venue", "Visitas y cotizaciones"],
+  ["Lugar y ceremonia", "Fecha confirmada con el venue"],
+  ["Lugar y ceremonia", "Ceremonia: quién oficia, música y lectura"],
+  ["Fiesta y proveedores", "DJ o música", "Comparar precio y disponibilidad"],
+  ["Fiesta y proveedores", "Catering y menú"],
+  ["Fiesta y proveedores", "Flores: ramo y centros de mesa", "Con la florista"],
+  ["Fiesta y proveedores", "Iluminación y decoración"],
+  ["Fiesta y proveedores", "Fotógrafo y video"],
+  ["Planeación", "Contratar a la wedding planner"],
+  ["Planeación", "Lista de invitados"],
+  ["Planeación", "Invitaciones y save the date"],
+  ["Eventos previos", "Bridal shower", "Fecha, lugar y lista de invitadas"],
+  ["Eventos previos", "Despedida de soltera"],
+  ["Civil", "Fecha del civil", "Confirmar disponibilidad en el registro civil"],
+  ["Civil", "Lugar del civil"],
+  ["Civil", "Documentos de los novios al día", "Confirmar con el registro civil cuáles piden y su vigencia"],
+  ["Civil", "Apostilla o traducción, si algún documento es del extranjero", "Confirmar si aplica"],
+  ["Civil", "Testigos", "Confirmar cuántos y quiénes"],
+  ["Civil", "Citas y trámites en el registro civil", "Fecha límite para entregar documentos"]
+];
 function comentariosDe(id) { return comentarios.filter(c => c.ideaId === id).sort((a, b) => (a.creado || 0) - (b.creado || 0)); }
 
 function card(i) {
@@ -240,11 +277,12 @@ function card(i) {
 }
 
 function render() {
-  const pend = ideas.filter(i => !esInsp(i) && !estadoDe(i.id));
-  const entra = ideas.filter(i => !esInsp(i) && estadoDe(i.id) === "entra");
-  const no = ideas.filter(i => !esInsp(i) && estadoDe(i.id) === "no");
+  const pend = ideas.filter(i => !esInsp(i) && !esPlan(i) && !estadoDe(i.id));
+  const entra = ideas.filter(i => !esInsp(i) && !esPlan(i) && estadoDe(i.id) === "entra");
+  const no = ideas.filter(i => !esInsp(i) && !esPlan(i) && estadoDe(i.id) === "no");
   const insp = ideas.filter(esInsp);
   $("c-insp").textContent = insp.length;
+  $("c-plan").textContent = ideas.filter(esPlan).length;
   $("c-pend").textContent = pend.length; $("c-entra").textContent = entra.length;
   $("c-no").textContent = no.length; $("c-todas").textContent = ideas.length;
   $("c-ev").textContent = eventos.length;
@@ -252,7 +290,7 @@ function render() {
   $("c-ct").textContent = entra.filter(i => contratos[i.id]).length;
   $("importar").hidden = !(me() === "Fabiana" && db && !ideas.some(i => i.imagen && i.sub));
   const enCal = view === "calendario" && folder === null;
-  $("form").hidden = enCal; $("evform").hidden = !enCal;
+  $("form").hidden = enCal || view === "plan"; $("evform").hidden = !enCal;
   document.querySelectorAll(".tab[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === view && folder === null));
 
   const authors = [...new Set(ideas.map(i => i.autor))].sort();
@@ -263,6 +301,7 @@ function render() {
 
   if (view === "resumen" && folder === null) return renderResumen(entra, no, pend);
   if (enCal) return renderCalendario();
+  if (view === "plan" && folder === null) return renderPlan();
 
   let list, title, sub;
   if (folder !== null) { const todas = ideas.filter(i => i.autor === folder); list = subFiltro ? todas.filter(i => i.sub === subFiltro) : todas; title = `Aportaciones de ${folder}`; sub = "Ideas y datos que esta persona propuso."; }
@@ -286,6 +325,37 @@ function render() {
   }
   $("view").innerHTML = `<h2 class="folder-title">${esc(title)}</h2><p class="folder-sub">${esc(sub)}</p>` + barra +
     (sorted.length ? `<div class="cards">${sorted.map(card).join("")}</div>` : `<p class="empty">Nada por aquí todavía.</p>`);
+}
+
+function planItem(i) {
+  return `<div class="plan-item ${i.hecha ? "hecha" : ""}">
+    <button data-act="${i.hecha ? "deshacer" : "hecha"}" data-id="${esc(i.id)}">${i.hecha ? "✓ Hecha" : "Marcar hecha"}</button>
+    <div><b>${esc(i.titulo)}</b>
+      ${i.detalle ? `<div class="meta">${esc(i.detalle)}</div>` : ""}
+      ${i.hecha && i.hechaPor ? `<div class="meta">Hecha por ${esc(i.hechaPor)}</div>` : ""}
+      <div class="meta">Agregada por ${esc(i.autor)}</div></div>
+    ${i.autor === me() ? `<button data-act="borrar" data-id="${esc(i.id)}">Quitar</button>` : ""}
+  </div>`;
+}
+function renderPlan() {
+  const plan = ideas.filter(esPlan);
+  const bloques = GRUPOS.map(g => {
+    const items = plan.filter(i => i.sub === g).sort((a, b) => (a.hecha ? 1 : 0) - (b.hecha ? 1 : 0) || (a.creado || 0) - (b.creado || 0));
+    if (!items.length) return "";
+    const pendientes = items.filter(i => !i.hecha).length;
+    return `<h3>${esc(g)} (${pendientes} pendientes)</h3>${items.map(planItem).join("")}`;
+  }).join("");
+  const cargar = !plan.length && me() === "Fabiana" ? `<p><button data-act="seed-plan">Cargar la lista inicial</button></p>` : "";
+  $("view").innerHTML = `<h2 class="folder-title">Por planear</h2>
+    <p class="folder-sub">Pendientes de la boda y del civil. Cualquiera puede agregar algo o marcarlo como hecho.</p>
+    ${cargar}${bloques}
+    <form id="planform" class="plan-form">
+      <h3>Agregar pendiente</h3>
+      <input id="pl-titulo" maxlength="120" placeholder="Qué falta por hacer" required>
+      <select id="pl-grupo">${GRUPOS.map(g => `<option>${esc(g)}</option>`).join("")}</select>
+      <input id="pl-nota" maxlength="200" placeholder="Nota (opcional)">
+      <button type="submit">Agregar</button>
+    </form>`;
 }
 
 function bloque(titulo, items) {
@@ -335,6 +405,14 @@ document.addEventListener("click", async (e) => {
     else if (act === "contratar") await db.doc("contratos/" + id).set({ por: me() || "anónimo", cuando: Date.now() });
     else if (act === "desmarcar") await db.doc("contratos/" + id).delete();
     else if (act === "reset") await db.doc("decisiones/" + id).delete();
+    else if (act === "hecha") await db.doc("ideas/" + id).set({ hecha: true, hechaPor: me() || "anónimo" }, true);
+    else if (act === "deshacer") await db.doc("ideas/" + id).set({ hecha: false, hechaPor: "" }, true);
+    else if (act === "seed-plan") {
+      for (let n = 0; n < SEMILLA.length; n++) {
+        const [sub, titulo, detalle] = SEMILLA[n];
+        await db.doc("ideas/plan-" + String(n + 1).padStart(2, "0")).set({ autor: "Fabiana", categoria: "Por planear", sub, titulo, detalle: detalle || "", hecha: false, hechaPor: "", creado: Date.now() + n });
+      }
+    }
     else if (act === "comentar") {
       const inp = document.querySelector(`input[data-cm="${CSS.escape(id)}"]`);
       const texto = (inp?.value || "").trim();
@@ -350,6 +428,19 @@ document.addEventListener("click", async (e) => {
   } catch (err) {
     $("status").textContent = "No se pudo guardar. Solo Alessia puede decidir; cada quien puede quitar solo su aportación.";
   }
+});
+
+document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "planform") return;
+  e.preventDefault();
+  if (!db) { $("status").textContent = "No hay conexión a la base de datos."; return; }
+  const titulo = $("pl-titulo").value.trim();
+  if (!titulo) return;
+  const id = "p-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  try {
+    await db.doc("ideas/" + id).set({ autor: me() || "anónimo", categoria: "Por planear", sub: $("pl-grupo").value, titulo, detalle: $("pl-nota").value.trim(), hecha: false, hechaPor: "", creado: Date.now() });
+    $("status").textContent = "Pendiente agregado.";
+  } catch (err) { $("status").textContent = "No se pudo guardar. Revisa tu conexión."; }
 });
 
 $("form").addEventListener("submit", async (e) => {
@@ -445,7 +536,7 @@ async function start() {
       collection: (name) => ({ onSnapshot: (cb) => onSnapshot(collection(fs, "boda_" + name), cb) }),
       doc: (path) => {
         const ref = doc(fs, "boda_" + path);
-        return { set: (data) => setDoc(ref, data), delete: () => deleteDoc(ref) };
+        return { set: (data, merge) => setDoc(ref, data, merge ? { merge: true } : {}), delete: () => deleteDoc(ref) };
       }
     };
   } catch (err) {
