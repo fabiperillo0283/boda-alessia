@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding planning · Alessia y Fabrizio</title>
+<style>
+@font-face { font-family: "Romantic"; src: url(fonts/Romantic.ttf) format("truetype"); }
+:root { --bg:#f7f3ee; --ink:#2b2320; --muted:#7a6b64; --wine:#410814; --plum:#73012F; --rose:#B82F53; --sage:#708221; --line:#e6dcd3; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: Georgia, "Times New Roman", serif; background: var(--bg); color: var(--ink); }
+header { background: var(--wine); color: #f7f3ee; padding: 40px 48px 36px; }
+header .portada { display: block; width: 100%; max-width: 760px; border-radius: 14px; margin: 0 0 8px; }
+header p { margin: 12px 0 0; opacity: .85; font-size: 18px; }
+.note { margin-top: 18px; background: rgba(255,255,255,.08); border-left: 3px solid #E6C9A8; padding: 12px 16px; font-size: 16px; max-width: 880px; }
+main { display: grid; grid-template-columns: 260px 1fr; gap: 32px; padding: 32px 48px; }
+aside h3 { font-family: Arial, sans-serif; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin: 24px 0 10px; }
+aside h3:first-child { margin-top: 0; }
+.tab { display: flex; justify-content: space-between; width: 100%; background: none; border: 0; padding: 10px 12px; font: inherit; font-size: 17px; color: var(--ink); cursor: pointer; border-radius: 10px; text-align: left; }
+.tab:hover { background: #efe7df; }
+.tab.on { background: var(--wine); color: #f7f3ee; }
+.tab b { font-family: Arial, sans-serif; font-weight: 400; font-size: 13px; opacity: .7; align-self: center; }
+.add { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.add h2 { grid-column: 1 / -1; font-family: Georgia, serif; font-style: italic; font-weight: 400; font-size: 40px; margin: 0; color: var(--wine); }
+.add label { font-family: Arial, sans-serif; font-size: 12px; letter-spacing: 1px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.add input, .add select, .add textarea, .cm input { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fdfbf8; color: var(--ink); }
+.add textarea { grid-column: 1 / -1; min-height: 60px; resize: vertical; }
+.add .full { grid-column: 1 / -1; }
+button.p { background: var(--wine); color: #f7f3ee; border: 0; padding: 12px 22px; border-radius: 999px; font: inherit; font-size: 16px; cursor: pointer; justify-self: start; }
+button.p:hover { background: var(--plum); }
+.folder-title { font-family: Georgia, serif; font-style: italic; font-size: 56px; font-weight: 400; color: var(--wine); margin: 0 0 6px; line-height: 1.1; }
+.folder-sub { color: var(--muted); font-size: 15px; margin: 0 0 22px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+.chip { align-self: flex-start; font-family: Arial, sans-serif; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #efe7df; color: var(--plum); }
+.card h4 { margin: 0; font-size: 22px; font-weight: 400; }
+.card p { margin: 0; font-size: 15px; line-height: 1.45; color: #4a3d38; white-space: pre-wrap; }
+.card a { font-size: 14px; color: var(--rose); word-break: break-all; }
+.meta { font-family: Arial, sans-serif; font-size: 12px; color: var(--muted); }
+.pc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px; }
+.pc div { background: #f7f3ee; border-radius: 10px; padding: 8px 10px; }
+.pc b { font-family: Arial, sans-serif; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; display: block; margin-bottom: 4px; }
+.pc .pro b { color: var(--sage); }
+.pc .con b { color: var(--plum); }
+.pc ul { margin: 0; padding-left: 16px; }
+.comments { border-top: 1px dashed var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.cmt { font-size: 14px; color: #4a3d38; }
+.cmt span { font-family: Arial, sans-serif; font-size: 12px; color: var(--muted); }
+.cm { display: flex; gap: 6px; flex-wrap: wrap; }
+.cm input { flex: 1; min-width: 160px; font-size: 14px; padding: 7px 10px; }
+.cm button, .decide button { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fdfbf8; cursor: pointer; color: var(--ink); }
+.decide { display: flex; flex-wrap: wrap; gap: 8px; }
+.decide .ok { background: var(--sage); color: #fff; border-color: var(--sage); }
+.decide .no { background: #f3e2e6; color: var(--plum); border-color: #e7c7d0; }
+.estado { font-family: Arial, sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+.estado.entra { color: var(--sage); }
+.estado.no { color: var(--plum); }
+.motivo { font-style: italic; color: #4a3d38; font-size: 14px; }
+.empty { color: var(--muted); font-style: italic; padding: 30px 0; }
+.status { font-family: Arial, sans-serif; font-size: 13px; color: var(--muted); margin-top: 12px; }
+.resumen h3 { font-family: Georgia, serif; font-style: italic; font-weight: 400; font-size: 44px; color: var(--wine); margin: 28px 0 12px; }
+.quien-bg { position: fixed; inset: 0; background: rgba(43,35,32,.6); display: flex; align-items: center; justify-content: center; z-index: 10; padding: 20px; }
+.quien-box { background: var(--bg); border-radius: 20px; padding: 32px; max-width: 560px; width: 100%; }
+.quien-box h2 { font-family: Georgia, serif; font-style: italic; font-weight: 400; font-size: 52px; margin: 0; color: var(--wine); }
+.quien-box p { color: var(--muted); font-size: 16px; margin: 8px 0 0; }
+.opts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.opts button { font: inherit; font-size: 16px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.opts button:hover, .opts button.on { background: var(--wine); color: #f7f3ee; }
+.foto { width: 100%; border-radius: 10px; display: block; }
+#importar { margin-top: 10px; background: var(--wine); color: #f7f3ee; }
+.cambiar { margin-top: 14px; background: none; border: 1px solid rgba(247,243,238,.4); color: #f7f3ee; font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+[hidden] { display: none !important; }
+.cal-nav { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px; font-size: 22px; color: var(--wine); text-transform: capitalize; }
+.p2 { background: #fff; border: 1px solid var(--line); border-radius: 999px; width: 40px; height: 40px; font-size: 22px; cursor: pointer; color: var(--wine); }
+.cal-head, .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-head div { font-family: Arial, sans-serif; font-size: 12px; letter-spacing: 2px; color: var(--muted); text-align: center; padding: 4px 0; }
+.dia { background: #fff; border: 1px solid var(--line); border-radius: 12px; min-height: 96px; padding: 6px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+.dia.vacio { background: transparent; border: 0; cursor: default; }
+.dia.hoy { border-color: var(--rose); }
+.dia .num { font-family: Arial, sans-serif; font-size: 13px; color: var(--muted); }
+.ev { font-size: 12px; background: #efe7df; color: var(--plum); border-radius: 6px; padding: 2px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mas { font-family: Arial, sans-serif; font-size: 11px; color: var(--muted); }
+.prox { font-family: Georgia, serif; font-style: italic; font-weight: 400; font-size: 44px; color: var(--wine); margin: 28px 0 12px; }
+@media (max-width: 860px) { .dia { min-height: 64px; } .ev { font-size: 10px; } }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; padding: 20px; } header { padding: 28px 20px; } header h1 { font-size: 60px; } .add { grid-template-columns: 1fr; } }
+@media print { aside, .add, .cm, .decide, #status, .tab, .note { display: none !important; } main { display: block; } header { background: none; color: var(--ink); } }
+</style>
+</head>
+<body>
+<div class="quien-bg" id="quien" hidden>
+  <div class="quien-box">
+    <h2>¿Quién eres?</h2>
+    <p>Toca tu nombre. Así tus aportaciones y eventos quedan a tu nombre.</p>
+    <div class="opts">
+      <button data-quien="Alessia">Alessia</button>
+      <button data-quien="Camila">Camila</button>
+      <button data-quien="Sara">Sara</button>
+      <button data-quien="Emiliana">Emiliana</button>
+      <button data-quien="Ariana">Ariana</button>
+      <button data-quien="Carolina">Carolina</button>
+      <button data-quien="Wedding Planner">Wedding Planner</button>
+      <button data-quien="Fabrizio">Fabrizio</button>
+      <button data-quien="Fabiana">Fabiana</button>
+      <button data-quien="Meche">Meche</button>
+      <button data-quien="Mema">Mema</button>
+      <button data-quien="Lilena">Lilena</button>
+    </div>
+  </div>
+</div>
+<header>
+  <img class="portada" src="cover.png" alt="Alessia & Fabrizio">
+  <p>Wedding planning · aportaciones de las amigas</p>
+  <div class="note">Cada carpeta guarda las propuestas de una persona. Son sugerencias: Alessia decide cuáles entran en la boda y cuáles no. Cada idea puede tener pros, contras y comentarios.</div>
+  <button class="cambiar" id="cambiar">Cambiar quién soy</button>
+</header>
+<main>
+  <aside>
+    <h3>Vistas</h3>
+    <button class="tab on" data-view="pendientes">Pendientes <b id="c-pend">0</b></button>
+    <button class="tab" data-view="entra">Entra en la boda <b id="c-entra">0</b></button>
+    <button class="tab" data-view="no">No entra en la boda <b id="c-no">0</b></button>
+    <button class="tab" data-view="contratar">Por contratar <b id="c-pc">0</b></button>
+    <button class="tab" data-view="contratadas">Contratadas <b id="c-ct">0</b></button>
+    <button class="tab" data-view="todas">Todas <b id="c-todas">0</b></button>
+    <button class="tab" id="importar" hidden>Subir mis 36 fotos a mi carpeta</button>
+    <button class="tab" data-view="calendario">Calendario <b id="c-ev">0</b></button>
+    <button class="tab" data-view="resumen">Resumen para la planner</button>
+    <h3>Carpetas por persona</h3>
+    <div id="folders"></div>
+  </aside>
+  <section>
+    <form class="add" id="form">
+      <h2>Agregar una aportación</h2>
+      <label>Tu nombre<input id="who" required maxlength="30" placeholder="Ej. Fabi"></label>
+      <label>Tipo
+        <select id="cat">
+          <option>Proveedor / DJ</option>
+          <option>Wedding planner</option>
+          <option>Lugar</option>
+          <option>Bridal shower</option>
+          <option>Dato o precio</option>
+          <option>Otro</option>
+        </select>
+      </label>
+      <label class="full">Título<input id="title" required maxlength="120" placeholder="Ej. DJ Fulano"></label>
+      <label class="full">Subcarpeta (elige una o escribe una nueva)<input id="sub" list="subs" maxlength="30" placeholder="Ej. Vestido, Flores, Wedding…"></label>
+      <datalist id="subs"><option>Vestido</option><option>Velo</option><option>Flores</option><option>Wedding</option><option>Bridesmaids</option><option>Fiesta</option><option>Novios</option><option>Otros</option></datalist>
+      <label>Teléfono (opcional)<input id="tel" maxlength="30" placeholder="+58…"></label>
+      <label>Correo (opcional)<input id="mail" type="email" maxlength="80"></label>
+      <label>Precio (número, opcional)<input id="precio" type="number" min="0" step="any" placeholder="Ej. 400"></label>
+      <label>Disponible para la fecha (opcional)<input id="disp" type="date"></label>
+      <textarea id="detail" maxlength="800" placeholder="Detalles, precio, disponibilidad…"></textarea>
+      <textarea id="pros" maxlength="500" placeholder="Pros, uno por línea (ej. buena energía en pista)"></textarea>
+      <textarea id="contras" maxlength="500" placeholder="Contras, uno por línea (ej. cobra extra por horas)"></textarea>
+      <label class="full">Enlace (opcional, debe empezar con https://)<input id="link" type="url" pattern="https://.*" placeholder="https://"></label>
+      <button class="p" type="submit">Agregar a mi carpeta</button>
+    </form>
+    <form class="add" id="evform" hidden>
+      <h2>Agregar al calendario</h2>
+      <label>Tu nombre<input id="evwho" required maxlength="30" placeholder="Ej. Fabi"></label>
+      <label>Tipo
+        <select id="evtipo">
+          <option>Prueba de vestido</option>
+          <option>Visita a venue</option>
+          <option>Reunión</option>
+          <option>Proveedor</option>
+          <option>Bridal shower</option>
+          <option>Otro</option>
+        </select>
+      </label>
+      <label>Fecha<input id="evfecha" type="date" required></label>
+      <label>Hora (opcional)<input id="evhora" type="time"></label>
+      <label class="full">Qué es<input id="evtitulo" required maxlength="120" placeholder="Ej. Prueba de vestido, segunda prueba"></label>
+      <label class="full">Lugar (opcional)<input id="evlugar" maxlength="120" placeholder="Ej. Casadita"></label>
+      <textarea id="evnotas" maxlength="500" placeholder="Qué llevar, quién confirma, precio…"></textarea>
+      <button class="p" type="submit">Agregar al calendario</button>
+    </form>
+    <div id="view"></div>
+    <div class="status" id="status"></div>
+  </section>
+</main>
+
+<script>
+const SUB = { Vestido: [8, 9, 11, 29, 35, 36], Velo: [7, 10, 28, 33], Bridesmaids: [1, 5, 13, 14, 16, 20, 22, 34], Flores: [6, 15, 17, 21], Wedding: [3, 18, 19, 24, 25, 30, 31], Fiesta: [23, 26, 27, 32], Novios: [4, 12], Otros: [2] };
+const subDe = (n) => Object.keys(SUB).find(k => SUB[k].includes(n)) || "Otros";
+const ESTADOS = { entra: "Entra en la boda", no: "No entra en la boda" };
+let ideas = [], decisiones = {}, comentarios = [], eventos = [], view = "pendientes", folder = null, db = null;
+let calMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let subFiltro = "", orden = "recientes", contratos = {};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const me = () => localStorage.getItem("wp-name") || "";
+const lista = (t) => String(t || "").split("\n").map(x => x.trim()).filter(Boolean);
+$("who").value = me();
+$("evwho").value = me();
+
+function estadoDe(id) { return decisiones[id]?.estado; }
+function comentariosDe(id) { return comentarios.filter(c => c.ideaId === id).sort((a, b) => (a.creado || 0) - (b.creado || 0)); }
+
+function card(i) {
+  const est = estadoDe(i.id), d = decisiones[i.id] || {};
+  const mine = i.autor === me();
+  const link = /^https:\/\//.test(i.link || "") ? `<a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.link)}</a>` : "";
+  const pros = lista(i.pros), contras = lista(i.contras);
+  const pc = (pros.length || contras.length) ? `<div class="pc">
+      <div class="pro"><b>Pros</b>${pros.length ? `<ul>${pros.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : "—"}</div>
+      <div class="con"><b>Contras</b>${contras.length ? `<ul>${contras.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : "—"}</div>
+    </div>` : "";
+  const cms = comentariosDe(i.id).map(c => `<div class="cmt">${esc(c.texto)} <span>· ${esc(c.autor)}</span></div>`).join("");
+  return `<article class="card">
+    <span class="chip">${esc(i.categoria)}</span>${i.sub ? ` <span class="chip">${esc(i.sub)}</span>` : ""}
+    ${i.imagen ? `<img class="foto" src="${esc(i.imagen)}" alt="${esc(i.titulo)}" loading="lazy">` : ""}
+    <h4>${esc(i.titulo)}</h4>
+    ${i.detalle ? `<p>${esc(i.detalle)}</p>` : ""}
+    ${i.precio != null ? `<div class="meta">Precio: ${esc(i.precio)}</div>` : ""}
+    ${i.disp ? `<div class="meta">Disponible: ${esc(i.disp)}</div>` : ""}
+    ${i.tel ? `<div class="meta">Tel: ${esc(i.tel)}</div>` : ""}
+    ${i.mail ? `<div class="meta">Correo: ${esc(i.mail)}</div>` : ""}
+    ${contratos[i.id] ? `<div class="estado entra">✓ Contratada por ${esc(contratos[i.id].por)}</div>` : ""}
+    ${pc}
+    ${link}
+    <div class="meta">Por ${esc(i.autor)} · ${i.creado ? new Date(i.creado).toLocaleDateString("es") : ""}</div>
+    ${est ? `<div class="estado ${est}">${ESTADOS[est]}</div>` : ""}
+    ${d.motivo ? `<div class="motivo">"${esc(d.motivo)}"</div>` : ""}
+    <div class="comments">${cms || ""}
+      <div class="cm"><input data-cm="${esc(i.id)}" maxlength="300" placeholder="Comentario (ej. buena referencia, pero…)"><button data-act="comentar" data-id="${esc(i.id)}">Comentar</button></div>
+    </div>
+    <div class="cm"><input data-mot="${esc(i.id)}" maxlength="200" placeholder="Nota para la planner (opcional)"></div>
+    <div class="decide">
+      ${est === "entra" ? `<button data-act="${contratos[i.id] ? "desmarcar" : "contratar"}" data-id="${esc(i.id)}">${contratos[i.id] ? "Desmarcar contratada" : "Marcar como contratada"}</button>` : ""}
+      <button class="ok" data-act="entra" data-id="${esc(i.id)}">Aprobar</button>
+      <button class="no" data-act="no" data-id="${esc(i.id)}">No por ahora</button>
+      ${est ? `<button data-act="reset" data-id="${esc(i.id)}">Volver a pendiente</button>` : ""}
+      ${mine ? `<button data-act="borrar" data-id="${esc(i.id)}">Quitar mi aportación</button>` : ""}
+    </div>
+  </article>`;
+}
+
+function render() {
+  const pend = ideas.filter(i => !estadoDe(i.id));
+  const entra = ideas.filter(i => estadoDe(i.id) === "entra");
+  const no = ideas.filter(i => estadoDe(i.id) === "no");
+  $("c-pend").textContent = pend.length; $("c-entra").textContent = entra.length;
+  $("c-no").textContent = no.length; $("c-todas").textContent = ideas.length;
+  $("c-ev").textContent = eventos.length;
+  $("c-pc").textContent = entra.filter(i => !contratos[i.id]).length;
+  $("c-ct").textContent = entra.filter(i => contratos[i.id]).length;
+  $("importar").hidden = !(me() === "Fabiana" && db && !ideas.some(i => i.imagen && i.sub));
+  const enCal = view === "calendario" && folder === null;
+  $("form").hidden = enCal; $("evform").hidden = !enCal;
+  document.querySelectorAll(".tab[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === view && folder === null));
+
+  const authors = [...new Set(ideas.map(i => i.autor))].sort();
+  $("folders").innerHTML = authors.map(a => {
+    const n = ideas.filter(i => i.autor === a).length;
+    return `<button class="tab ${folder === a ? "on" : ""}" data-folder="${esc(a)}">Aportaciones de ${esc(a)} <b>${n}</b></button>`;
+  }).join("") || '<p class="status">Aún no hay carpetas.</p>';
+
+  if (view === "resumen" && folder === null) return renderResumen(entra, no, pend);
+  if (enCal) return renderCalendario();
+
+  let list, title, sub;
+  if (folder !== null) { const todas = ideas.filter(i => i.autor === folder); list = subFiltro ? todas.filter(i => i.sub === subFiltro) : todas; title = `Aportaciones de ${folder}`; sub = "Ideas y datos que esta persona propuso."; }
+  else if (view === "entra") { list = entra; title = "Entra en la boda"; sub = "Lo que Alessia aprobó."; }
+  else if (view === "no") { list = no; title = "No entra en la boda"; sub = "Lo que Alessia decidió dejar fuera."; }
+  else if (view === "contratar") { list = entra.filter(i => !contratos[i.id]); title = "Por contratar"; sub = "Lo aprobado que todavía falta contratar."; }
+  else if (view === "contratadas") { list = entra.filter(i => contratos[i.id]); title = "Contratadas"; sub = "Lo aprobado que ya quedó contratado."; }
+  else if (view === "todas") { list = ideas; title = "Todas las aportaciones"; sub = "Todo lo que han subido las amigas."; }
+  else { list = pend; title = "Pendientes de decisión"; sub = "Esperando que Alessia decida."; }
+  const cmp = orden === "precio" ? (a, b) => (a.precio ?? 1e12) - (b.precio ?? 1e12)
+    : orden === "fecha" ? (a, b) => (a.disp || "9999").localeCompare(b.disp || "9999")
+    : (a, b) => (b.creado || 0) - (a.creado || 0);
+  const sorted = [...list].sort(cmp);
+  let barra = `<div class="opts">${[["recientes", "Recientes"], ["precio", "Precio, de menor a mayor"], ["fecha", "Disponibilidad"]].map(([k, t]) => `<button data-orden="${k}" class="${orden === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
+  if (folder !== null) {
+    const todas = ideas.filter(i => i.autor === folder);
+    const nombres = [...new Set(todas.map(i => i.sub).filter(Boolean))].sort();
+    barra += `<div class="opts"><button data-sub="" class="${subFiltro === "" ? "on" : ""}">Todo <b>${todas.length}</b></button>` +
+      nombres.map(n => `<button data-sub="${esc(n)}" class="${subFiltro === n ? "on" : ""}">${esc(n)} <b>${todas.filter(i => i.sub === n).length}</b></button>`).join("") + `</div>`;
+  }
+  $("view").innerHTML = `<h2 class="folder-title">${esc(title)}</h2><p class="folder-sub">${esc(sub)}</p>` + barra +
+    (sorted.length ? `<div class="cards">${sorted.map(card).join("")}</div>` : `<p class="empty">Nada por aquí todavía.</p>`);
+}
+
+function bloque(titulo, items) {
+  if (!items.length) return `<h3>${esc(titulo)}</h3><p class="empty">Sin aportaciones.</p>`;
+  return `<h3>${esc(titulo)} (${items.length})</h3><div class="cards">${items.map(card).join("")}</div>`;
+}
+function renderResumen(entra, no, pend) {
+  $("view").innerHTML = `<div class="resumen"><h2 class="folder-title">Resumen para la planner</h2>
+    <p class="folder-sub">Todo lo aprobado, lo descartado y lo pendiente, con pros, contras, comentarios y motivos.</p>
+    ${bloque("Entra en la boda", entra)}${bloque("No entra en la boda", no)}${bloque("Pendientes", pend)}</div>`;
+}
+
+document.addEventListener("click", async (e) => {
+  const q = e.target.closest("[data-quien]");
+  if (q) { const n = q.dataset.quien; localStorage.setItem("wp-name", n); $("who").value = n; $("evwho").value = n; $("quien").hidden = true; render(); return; }
+  if (e.target.closest("#cambiar")) { $("quien").hidden = false; return; }
+  if (e.target.closest("#importar")) {
+    if (!db) return;
+    $("status").textContent = "Subiendo fotos…";
+    try {
+      for (let n = 1; n <= 36; n++) {
+        const k = String(n).padStart(2, "0");
+        await db.doc("ideas/foto-" + k).set({ autor: "Fabiana", categoria: "Foto de inspiración", sub: subDe(n), titulo: "Foto " + k, detalle: "", pros: "", contras: "", link: "", imagen: "fotos/" + k + ".jpg", creado: Date.now() + n });
+      }
+      $("status").textContent = "Listo: 36 fotos en tu carpeta.";
+    } catch (err) { $("status").textContent = "No se pudieron subir todas. Intenta de nuevo."; }
+    return;
+  }
+  const mes = e.target.closest("[data-mes]");
+  if (mes) { calMes = new Date(calMes.getFullYear(), calMes.getMonth() + Number(mes.dataset.mes), 1); render(); return; }
+  const dia = e.target.closest("[data-dia]");
+  if (dia) { $("evfecha").value = dia.dataset.dia; $("evform").scrollIntoView({ behavior: "smooth" }); return; }
+  const f = e.target.closest("[data-folder]");
+  const ord = e.target.closest("[data-orden]");
+  if (ord) { orden = ord.dataset.orden; render(); return; }
+  const sb = e.target.closest("[data-sub]");
+  if (sb) { subFiltro = sb.dataset.sub; render(); return; }
+  if (f) { folder = f.dataset.folder; subFiltro = ""; render(); return; }
+  const t = e.target.closest(".tab[data-view]");
+  if (t) { folder = null; view = t.dataset.view; render(); return; }
+  const b = e.target.closest("button[data-act]");
+  if (!b || !db) return;
+  const id = b.dataset.id, act = b.dataset.act;
+  try {
+    if (act === "borrar") await db.doc("ideas/" + id).delete();
+    else if (act === "borrar-ev") await db.doc("eventos/" + id).delete();
+    else if (act === "contratar") await db.doc("contratos/" + id).set({ por: me() || "anónimo", cuando: Date.now() });
+    else if (act === "desmarcar") await db.doc("contratos/" + id).delete();
+    else if (act === "reset") await db.doc("decisiones/" + id).delete();
+    else if (act === "comentar") {
+      const inp = document.querySelector(`input[data-cm="${CSS.escape(id)}"]`);
+      const texto = (inp?.value || "").trim();
+      if (!texto) return;
+      const autor = me() || "anónimo";
+      await db.doc("comentarios/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).set({ ideaId: id, autor, texto, creado: Date.now() });
+    }
+    else {
+      const motivo = (document.querySelector(`input[data-mot="${CSS.escape(id)}"]`)?.value || "").trim();
+      await db.doc("decisiones/" + id).set({ estado: act, motivo, por: me() || "anónimo", cuando: Date.now() });
+    }
+    $("status").textContent = "Guardado.";
+  } catch (err) {
+    $("status").textContent = "No se pudo guardar. Solo Alessia puede decidir; cada quien puede quitar solo su aportación.";
+  }
+});
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!db) { $("status").textContent = "No hay conexión a la base de datos."; return; }
+  const autor = $("who").value.trim();
+  localStorage.setItem("wp-name", autor);
+  const link = $("link").value.trim();
+  if (link && !/^https:\/\//.test(link)) { $("status").textContent = "El enlace debe empezar con https://"; return; }
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  try {
+    await db.doc("ideas/" + id).set({ autor, categoria: $("cat").value, titulo: $("title").value.trim(), detalle: $("detail").value.trim(), sub: $("sub").value.trim(), tel: $("tel").value.trim(), mail: $("mail").value.trim(), precio: $("precio").value ? Number($("precio").value) : null, disp: $("disp").value, pros: $("pros").value.trim(), contras: $("contras").value.trim(), link, creado: Date.now() });
+    ["title", "detail", "pros", "contras", "link", "sub", "tel", "mail", "precio", "disp"].forEach(k => $(k).value = "");
+    folder = autor; render();
+    $("status").textContent = "Agregado a la carpeta de " + autor + ".";
+  } catch (err) { $("status").textContent = "No se pudo guardar. Revisa tu conexión."; }
+});
+
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const eventosDe = (f) => eventos.filter(e => e.fecha === f).sort((a, b) => (a.hora || "").localeCompare(b.hora || ""));
+
+function evCard(e) {
+  const fecha = new Date(e.fecha + "T12:00:00").toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" });
+  return `<article class="card">
+    <span class="chip">${esc(e.tipo)}</span>
+    <h4>${esc(e.titulo)}</h4>
+    <div class="meta">${esc(fecha)}${e.hora ? " · " + esc(e.hora) : ""}${e.lugar ? " · " + esc(e.lugar) : ""}</div>
+    ${e.notas ? `<p>${esc(e.notas)}</p>` : ""}
+    <div class="meta">Agregado por ${esc(e.autor)}</div>
+    ${e.autor === me() ? `<div class="decide"><button data-act="borrar-ev" data-id="${esc(e.id)}">Quitar mi evento</button></div>` : ""}
+  </article>`;
+}
+
+function renderCalendario() {
+  const y = calMes.getFullYear(), m = calMes.getMonth();
+  const offset = (new Date(y, m, 1).getDay() + 6) % 7;
+  const dias = new Date(y, m + 1, 0).getDate();
+  const hoy = iso(new Date());
+  let celdas = "";
+  for (let i = 0; i < offset; i++) celdas += `<div class="dia vacio"></div>`;
+  for (let d = 1; d <= dias; d++) {
+    const f = iso(new Date(y, m, d));
+    const evs = eventosDe(f);
+    celdas += `<div class="dia ${f === hoy ? "hoy" : ""}" data-dia="${f}"><span class="num">${d}</span>` +
+      evs.slice(0, 3).map(e => `<div class="ev">${e.hora ? esc(e.hora) + " " : ""}${esc(e.titulo)}</div>`).join("") +
+      (evs.length > 3 ? `<div class="mas">+${evs.length - 3} más</div>` : "") + `</div>`;
+  }
+  const proximos = eventos.filter(e => e.fecha >= hoy)
+    .sort((a, b) => (a.fecha + (a.hora || "")).localeCompare(b.fecha + (b.hora || ""))).slice(0, 30);
+  const nombreMes = calMes.toLocaleDateString("es", { month: "long", year: "numeric" });
+  $("view").innerHTML = `<h2 class="folder-title">Calendario de la boda</h2>
+    <p class="folder-sub">Pruebas de vestido, visitas a venues y reuniones. Toca un día para agendar ahí.</p>
+    <div class="cal-nav"><button class="p2" data-mes="-1">‹</button><strong>${esc(nombreMes)}</strong><button class="p2" data-mes="1">›</button></div>
+    <div class="cal-head">${["L", "M", "X", "J", "V", "S", "D"].map(x => `<div>${x}</div>`).join("")}</div>
+    <div class="cal">${celdas}</div>
+    <h3 class="prox">Próximos</h3>
+    ${proximos.length ? `<div class="cards">${proximos.map(evCard).join("")}</div>` : `<p class="empty">Nada agendado todavía.</p>`}`;
+}
+
+$("evform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!db) { $("status").textContent = "No hay conexión a la base de datos."; return; }
+  const autor = $("evwho").value.trim();
+  localStorage.setItem("wp-name", autor);
+  $("who").value = autor;
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  try {
+    await db.doc("eventos/" + id).set({ autor, tipo: $("evtipo").value, fecha: $("evfecha").value, hora: $("evhora").value, titulo: $("evtitulo").value.trim(), lugar: $("evlugar").value.trim(), notas: $("evnotas").value.trim(), creado: Date.now() });
+    ["evtitulo", "evlugar", "evnotas", "evhora"].forEach(k => $(k).value = "");
+    $("status").textContent = "Evento agregado al calendario.";
+  } catch (err) { $("status").textContent = "No se pudo guardar. Revisa tu conexión."; }
+});
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBH9VHj_k5d2VS5YgsRhTtZ4psusnVUww8",
+  authDomain: "tomas-julieta.firebaseapp.com",
+  projectId: "tomas-julieta",
+  storageBucket: "tomas-julieta.firebasestorage.app",
+  messagingSenderId: "519686525538",
+  appId: "1:519686525538:web:01a997965977d96614373b"
+};
+
+async function start() {
+  try {
+    const [{ initializeApp }, fsmod] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js")
+    ]);
+    const { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } = fsmod;
+    const fs = getFirestore(initializeApp(FIREBASE_CONFIG));
+    // Adaptador: "ideas/abc" -> documento boda_ideas/abc en Firestore
+    db = {
+      collection: (name) => ({ onSnapshot: (cb) => onSnapshot(collection(fs, "boda_" + name), cb) }),
+      doc: (path) => {
+        const ref = doc(fs, "boda_" + path);
+        return { set: (data) => setDoc(ref, data), delete: () => deleteDoc(ref) };
+      }
+    };
+  } catch (err) {
+    $("status").textContent = "No se pudo conectar. Revisa tu conexión a internet y recarga la página.";
+    return;
+  }
+  db.collection("ideas").onSnapshot((snap) => { ideas = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
+  db.collection("decisiones").onSnapshot((snap) => { decisiones = {}; snap.docs.forEach(d => { decisiones[d.id] = d.data(); }); render(); });
+  db.collection("comentarios").onSnapshot((snap) => { comentarios = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
+  db.collection("eventos").onSnapshot((snap) => { eventos = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
+  db.collection("contratos").onSnapshot((snap) => { contratos = {}; snap.docs.forEach(d => { contratos[d.id] = d.data(); }); render(); });
+}
+if (!me()) $("quien").hidden = false;
+render();
+start();
+</script>
+</body>
+</html>
