@@ -65,6 +65,9 @@ button.p:hover { background: var(--plum); }
 .opcion { padding: 6px 0; font-size: 14px; }
 .opc-form { display: grid; gap: 6px; margin-top: 8px; }
 .opc-form input { padding: 6px; font: inherit; font-size: 14px; }
+.grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin: 16px 0 24px; }
+.grupo-card { text-align: left; background: #fff; border: 1px solid #e6dcd6; border-radius: 12px; padding: 16px; font: inherit; cursor: pointer; }
+.grupo-card b { display: block; font-size: 17px; margin-bottom: 6px; }
 .motivo { font-style: italic; color: #4a3d38; font-size: 14px; }
 .empty { color: var(--muted); font-style: italic; padding: 30px 0; }
 .status { font-family: Arial, sans-serif; font-size: 13px; color: var(--muted); margin-top: 12px; }
@@ -196,7 +199,7 @@ button.p:hover { background: var(--plum); }
 const SUB = { Vestido: [8, 9, 11, 29, 35, 36], Velo: [7, 10, 28, 33], Bridesmaids: [1, 5, 13, 14, 16, 20, 22, 34], Flores: [6, 15, 17, 21], Wedding: [3, 18, 19, 24, 25, 30, 31], Fiesta: [23, 26, 27, 32], Novios: [4, 12], Otros: [2] };
 const subDe = (n) => Object.keys(SUB).find(k => SUB[k].includes(n)) || "Otros";
 const ESTADOS = { entra: "Entra en la boda", no: "No entra en la boda" };
-let ideas = [], opciones = [], decisiones = {}, comentarios = [], eventos = [], view = "pendientes", folder = null, db = null;
+let ideas = [], opciones = [], decisiones = {}, comentarios = [], eventos = [], view = "pendientes", folder = null, db = null, planGrupo = null;
 let calMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let subFiltro = "", orden = "recientes", contratos = {};
 const $ = (id) => document.getElementById(id);
@@ -394,14 +397,22 @@ function planItemBase(i) {
     ${me() === "Alessia" ? `<button data-act="borrar" data-id="${esc(i.id)}">Quitar pendiente</button>` : ""}
   </div>`;
 }
+function vistaGrupos(plan) {
+  return `<div class="grupos">${GRUPOS.map(g => {
+    const items = plan.filter(i => i.sub === g);
+    const pend = items.filter(i => !i.hecha).length;
+    const hechas = items.length - pend;
+    return `<button class="grupo-card" data-pgrupo="${esc(g)}"><b>${esc(g)}</b>${pend} pendientes${hechas ? ` · ${hechas} hechas` : ""}</button>`;
+  }).join("")}</div>`;
+}
+function vistaGrupo(plan, g) {
+  const items = plan.filter(i => i.sub === g).sort((a, b) => (a.hecha ? 1 : 0) - (b.hecha ? 1 : 0) || (a.creado || 0) - (b.creado || 0));
+  return `<button class="p2" data-pgrupo="">← Todas las carpetas</button><h3>${esc(g)}</h3>` +
+    (items.length ? items.map(planItem).join("") : `<p class="empty">Nada en esta carpeta todavía.</p>`);
+}
 function renderPlan() {
   const plan = ideas.filter(esPlan);
-  const bloques = GRUPOS.map(g => {
-    const items = plan.filter(i => i.sub === g).sort((a, b) => (a.hecha ? 1 : 0) - (b.hecha ? 1 : 0) || (a.creado || 0) - (b.creado || 0));
-    if (!items.length) return "";
-    const pendientes = items.filter(i => !i.hecha).length;
-    return `<h3>${esc(g)} (${pendientes} pendientes)</h3>${items.map(planItem).join("")}`;
-  }).join("");
+  const bloques = planGrupo ? vistaGrupo(plan, planGrupo) : vistaGrupos(plan);
   const faltan = SEMILLA.some((_, n) => !ideas.some(i => i.id === seedId(n)))
     || MERGE.some(m => !ideas.some(i => i.id === m.id))
     || OBSOLETOS.some(id => ideas.some(i => i.id === id));
@@ -444,6 +455,8 @@ document.addEventListener("click", async (e) => {
     } catch (err) { $("status").textContent = "No se pudieron subir todas. Intenta de nuevo."; }
     return;
   }
+  const pg = e.target.closest("[data-pgrupo]");
+  if (pg) { planGrupo = pg.dataset.pgrupo || null; render(); return; }
   const mes = e.target.closest("[data-mes]");
   if (mes) { calMes = new Date(calMes.getFullYear(), calMes.getMonth() + Number(mes.dataset.mes), 1); render(); return; }
   const dia = e.target.closest("[data-dia]");
@@ -455,7 +468,7 @@ document.addEventListener("click", async (e) => {
   if (sb) { subFiltro = sb.dataset.sub; render(); return; }
   if (f) { folder = f.dataset.folder; subFiltro = ""; render(); return; }
   const t = e.target.closest(".tab[data-view]");
-  if (t) { folder = null; view = t.dataset.view; render(); return; }
+  if (t) { folder = null; planGrupo = null; view = t.dataset.view; render(); return; }
   const b = e.target.closest("button[data-act]");
   if (!b || !db) return;
   const id = b.dataset.id, act = b.dataset.act;
