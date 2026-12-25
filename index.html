@@ -244,12 +244,12 @@ const SEMILLA = [
 ];
 // Tareas unificadas: una sola tela y una sola costurera para todas las damas.
 const MERGE = [
-  { id: "plan-m1", sub: "Confección", titulo: "Buscar tela para los vestidos de las damas", detalle: "Bridesmaids, maid of honor y mamá de la novia. Después de elegir la paleta de colores" },
-  { id: "plan-m2", sub: "Confección", titulo: "Buscar costurera para los vestidos de las damas", detalle: "Bridesmaids, maid of honor y mamá de la novia" },
-  { id: "plan-m3", sub: "Damas", titulo: "Buscar maquilladoras para las damas", detalle: "Bridesmaids y maid of honor" }
+  { id: "plan-m4", sub: "Confección", titulo: "Buscar tela para vestidos de bridesmaids y maid of honor", detalle: "Y para el vestido de la mamá de la novia. Después de elegir la paleta de colores" },
+  { id: "plan-m5", sub: "Confección", titulo: "Buscar costurera para vestidos de bridesmaids y maid of honor", detalle: "Y para el vestido de la mamá de la novia" },
+  { id: "plan-m6", sub: "Damas", titulo: "Buscar maquilladoras para bridesmaids y maid of honor", detalle: "" }
 ];
-// Pendientes separados que ya se cargaron y se reemplazan por los unificados.
-const OBSOLETOS = ["plan-30", "plan-31", "plan-32", "plan-33", "plan-34", "plan-35"];
+// Pendientes que ya se cargaron y se reemplazan por los unificados.
+const OBSOLETOS = ["plan-30", "plan-31", "plan-32", "plan-33", "plan-34", "plan-35", "plan-m1", "plan-m2", "plan-m3"];
 function comentariosDe(id) { return comentarios.filter(c => c.ideaId === id).sort((a, b) => (a.creado || 0) - (b.creado || 0)); }
 
 function card(i) {
