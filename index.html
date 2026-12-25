@@ -214,7 +214,12 @@ function estadoDe(id) { return decisiones[id]?.estado; }
 const esInsp = (i) => i.categoria === "Foto de inspiración";
 // Pendientes de la boda y del civil: cualquiera puede agregar o marcar como hechos.
 const esPlan = (i) => i.categoria === "Por planear";
-const GRUPOS = ["Vestido y novia", "Damas", "Confección", "Lugar y ceremonia", "Fiesta y proveedores", "Planeación", "Eventos previos", "Civil"];
+const GRUPOS = ["Vestido y novia", "Damas", "Confección", "Lugar y ceremonia", "Fiesta y proveedores", "Planeación", "Bridal shower", "Despedida de soltera", "Civil"];
+// Carpetas sorpresa: Alessia y Fabrizio no las ven ni pueden agregar nada en ellas.
+const SECRETOS = ["Bridal shower", "Despedida de soltera"];
+const ocultaA = () => ["Alessia", "Fabrizio"].includes(me());
+// Pendientes que ya estaban en "Eventos previos" y pasan a su propia carpeta.
+const MIGRA = [{ id: "plan-18", sub: "Bridal shower" }, { id: "plan-19", sub: "Despedida de soltera" }];
 const SEMILLA = [
   ["Vestido y novia", "Vestido de novia"],
   ["Vestido y novia", "Velo y accesorios"],
@@ -233,8 +238,8 @@ const SEMILLA = [
   ["Planeación", "Contratar a la wedding planner"],
   ["Planeación", "Lista de invitados"],
   ["Planeación", "Invitaciones y save the date"],
-  ["Eventos previos", "Bridal shower", "Fecha, lugar y lista de invitadas"],
-  ["Eventos previos", "Despedida de soltera"],
+  ["Bridal shower", "Bridal shower", "Fecha, lugar y lista de invitadas"],
+  ["Despedida de soltera", "Despedida de soltera"],
   ["Civil", "Fecha del civil", "Confirmar disponibilidad en el registro civil"],
   ["Civil", "Lugar del civil"],
   ["Civil", "Documentos de los novios al día", "Confirmar con el registro civil cuáles piden y su vigencia"],
@@ -398,7 +403,7 @@ function planItemBase(i) {
   </div>`;
 }
 function vistaGrupos(plan) {
-  return `<div class="grupos">${GRUPOS.map(g => {
+  return `<div class="grupos">${GRUPOS.filter(g => !(SECRETOS.includes(g) && ocultaA())).map(g => {
     const items = plan.filter(i => i.sub === g);
     const pend = items.filter(i => !i.hecha).length;
     const hechas = items.length - pend;
@@ -406,6 +411,9 @@ function vistaGrupos(plan) {
   }).join("")}</div>`;
 }
 function vistaGrupo(plan, g) {
+  if (SECRETOS.includes(g) && ocultaA()) {
+    return `<button class="p2" data-pgrupo="">← Todas las carpetas</button><h3>${esc(g)}</h3><p class="empty">Esto es una sorpresa para ti, ${esc(me())}.</p>`;
+  }
   const items = plan.filter(i => i.sub === g).sort((a, b) => (a.hecha ? 1 : 0) - (b.hecha ? 1 : 0) || (a.creado || 0) - (b.creado || 0));
   return `<button class="p2" data-pgrupo="">← Todas las carpetas</button><h3>${esc(g)}</h3>` +
     (items.length ? items.map(planItem).join("") : `<p class="empty">Nada en esta carpeta todavía.</p>`);
@@ -413,7 +421,8 @@ function vistaGrupo(plan, g) {
 function renderPlan() {
   const plan = ideas.filter(esPlan);
   const bloques = planGrupo ? vistaGrupo(plan, planGrupo) : vistaGrupos(plan);
-  const faltan = SEMILLA.some((_, n) => !ideas.some(i => i.id === seedId(n)))
+  const faltan = MIGRA.some(m => ideas.some(i => i.id === m.id && i.sub !== m.sub))
+    || SEMILLA.some((_, n) => !ideas.some(i => i.id === seedId(n)))
     || MERGE.some(m => !ideas.some(i => i.id === m.id))
     || OBSOLETOS.some(id => ideas.some(i => i.id === id));
   const cargar = faltan && me() === "Fabiana" ? `<p><button data-act="seed-plan">Actualizar pendientes</button></p>` : "";
@@ -423,7 +432,7 @@ function renderPlan() {
     <form id="planform" class="plan-form">
       <h3>Agregar pendiente</h3>
       <input id="pl-titulo" maxlength="120" placeholder="Qué falta por hacer" required>
-      <select id="pl-grupo">${GRUPOS.map(g => `<option>${esc(g)}</option>`).join("")}</select>
+      <select id="pl-grupo">${GRUPOS.filter(g => !(SECRETOS.includes(g) && ocultaA())).map(g => `<option>${esc(g)}</option>`).join("")}</select>
       <input id="pl-nota" maxlength="200" placeholder="Nota (opcional)">
       <button type="submit">Agregar</button>
     </form>`;
@@ -482,6 +491,7 @@ document.addEventListener("click", async (e) => {
     else if (act === "deshacer") await db.doc("ideas/" + id).set({ hecha: false, hechaPor: "" }, true);
     else if (act === "seed-plan") {
       for (const id of OBSOLETOS) if (ideas.some(i => i.id === id)) await db.doc("ideas/" + id).delete();
+      for (const m of MIGRA) if (ideas.some(i => i.id === m.id && i.sub !== m.sub)) await db.doc("ideas/" + m.id).set({ sub: m.sub }, true);
       for (const m of MERGE) if (!ideas.some(i => i.id === m.id)) await db.doc("ideas/" + m.id).set({ autor: "Fabiana", categoria: "Por planear", sub: m.sub, titulo: m.titulo, detalle: m.detalle, hecha: false, hechaPor: "", creado: Date.now() });
       for (let n = 0; n < SEMILLA.length; n++) {
         if (ideas.some(i => i.id === seedId(n))) continue; // no toca lo que ya existe ni sus marcas de hecho
