@@ -157,7 +157,7 @@ button:active { transform: scale(.97); }
 <header>
   <img class="portada" src="cover.png" alt="Alessia & Fabrizio">
   <p>Wedding planning · aportaciones de las amigas</p>
-  <div class="note">Cada carpeta guarda las propuestas de una persona. Son sugerencias: Alessia decide cuáles entran en la boda y cuáles no. Cada idea puede tener pros, contras y comentarios.</div>
+  <div class="note">Cada propuesta es una sugerencia. Alessia y Fabrizio deciden cuáles entran en la boda y cuáles no. Cada idea puede tener pros, contras y comentarios.</div>
   <button class="cambiar" id="cambiar">Cambiar quién soy</button>
 </header>
 <main>
@@ -360,13 +360,13 @@ function render() {
 
   let list, title, sub;
   if (folder !== null) { const todas = ideas.filter(i => i.autor === folder && !esPlan(i)); list = subFiltro ? todas.filter(i => i.sub === subFiltro) : todas; title = `Aportaciones de ${folder}`; sub = "Ideas y datos que esta persona propuso."; }
-  else if (view === "entra") { list = entra; title = "Entra en la boda"; sub = "Lo que Alessia aprobó."; }
-  else if (view === "no") { list = no; title = "No entra en la boda"; sub = "Lo que Alessia decidió dejar fuera."; }
+  else if (view === "entra") { list = entra; title = "Entra en la boda"; sub = "Lo que los novios aprobaron."; }
+  else if (view === "no") { list = no; title = "No entra en la boda"; sub = "Lo que los novios decidieron dejar fuera."; }
   else if (view === "contratar") { list = entra.filter(i => !contratos[i.id]); title = "Por contratar"; sub = "Lo aprobado que todavía falta contratar."; }
   else if (view === "contratadas") { list = entra.filter(i => contratos[i.id]); title = "Contratadas"; sub = "Lo aprobado que ya quedó contratado."; }
   else if (view === "inspiracion") { list = insp; title = "Inspiración"; sub = "Fotos del tablero de ideas visuales. No se aprueban: son referencia para la boda."; }
   else if (view === "todas") { list = ideas; title = "Todas las aportaciones"; sub = "Todo lo que han subido las amigas."; }
-  else { list = pend; title = "Pendientes de decisión"; sub = "Esperando que Alessia decida."; }
+  else { list = pend; title = "Pendientes de decisión"; sub = "Esperando que los novios decidan."; }
   const cmp = orden === "precio" ? (a, b) => (a.precio ?? 1e12) - (b.precio ?? 1e12)
     : orden === "fecha" ? (a, b) => (a.disp || "9999").localeCompare(b.disp || "9999")
     : (a, b) => (b.creado || 0) - (a.creado || 0);
@@ -431,7 +431,7 @@ function planItemBase(i) {
       ${i.detalle ? `<div class="meta">${esc(i.detalle)}</div>` : ""}
       ${i.hecha && i.hechaPor ? `<div class="meta">Hecha por ${esc(i.hechaPor)}</div>` : ""}
       <div class="meta">Agregada por ${esc(i.autor)}</div></div>
-    ${me() === "Alessia" ? `<button data-act="borrar" data-id="${esc(i.id)}">Quitar pendiente</button>` : ""}
+    ${["Alessia", "Fabrizio"].includes(me()) ? `<button data-act="borrar" data-id="${esc(i.id)}">Quitar pendiente</button>` : ""}
   </div>`;
 }
 function vistaGrupos(plan) {
@@ -544,7 +544,7 @@ document.addEventListener("click", async (e) => {
     }
     $("status").textContent = "Guardado.";
   } catch (err) {
-    $("status").textContent = "No se pudo guardar. Solo Alessia puede decidir; cada quien puede quitar solo su aportación.";
+    $("status").textContent = "No se pudo guardar. Solo los novios pueden decidir; cada quien puede quitar solo su aportación.";
   }
 });
 
