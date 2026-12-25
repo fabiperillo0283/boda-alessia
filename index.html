@@ -391,7 +391,7 @@ function planItemBase(i) {
       ${i.detalle ? `<div class="meta">${esc(i.detalle)}</div>` : ""}
       ${i.hecha && i.hechaPor ? `<div class="meta">Hecha por ${esc(i.hechaPor)}</div>` : ""}
       <div class="meta">Agregada por ${esc(i.autor)}</div></div>
-    ${i.autor === me() ? `<button data-act="borrar" data-id="${esc(i.id)}">Quitar</button>` : ""}
+    ${me() === "Alessia" ? `<button data-act="borrar" data-id="${esc(i.id)}">Quitar pendiente</button>` : ""}
   </div>`;
 }
 function renderPlan() {
